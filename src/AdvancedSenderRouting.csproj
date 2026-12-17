@@ -9,6 +9,7 @@
     <OutputType>Library</OutputType>
     <RootNamespace>AdvancedSenderRouting</RootNamespace>
     <AssemblyName>AdvancedSenderRouting</AssemblyName>
+    <ExchangeDllPath Condition=" '$(ExchangeDllPath)' == '' ">$(MSBuildProjectDirectory)\lib</ExchangeDllPath>
     <TargetFrameworkVersion>v4.7.2</TargetFrameworkVersion>
     <FileAlignment>512</FileAlignment>
     <Deterministic>true</Deterministic>
@@ -40,11 +41,11 @@
     <Reference Include="System.Xml" />
     <Reference Include="System.Xml.Linq" />
     <Reference Include="Microsoft.Exchange.Data.Common">
-      <HintPath>lib\Microsoft.Exchange.Data.Common.dll</HintPath>
+      <HintPath>$(ExchangeDllPath)\Microsoft.Exchange.Data.Common.dll</HintPath>
       <Private>false</Private>
     </Reference>
     <Reference Include="Microsoft.Exchange.Data.Transport">
-      <HintPath>lib\Microsoft.Exchange.Data.Transport.dll</HintPath>
+      <HintPath>$(ExchangeDllPath)\Microsoft.Exchange.Data.Transport.dll</HintPath>
       <Private>false</Private>
     </Reference>
   </ItemGroup>

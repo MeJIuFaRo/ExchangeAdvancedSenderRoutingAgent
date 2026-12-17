@@ -1,0 +1,38 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net472</TargetFramework>
+    <PlatformTarget>x64</PlatformTarget>
+    <Prefer32Bit>false</Prefer32Bit>
+    <Component Condition="'$(Component)' == ''">Setup</Component>
+    <AssemblyName>$(Component)</AssemblyName>
+    <OutputType>Exe</OutputType>
+    <OutputType Condition="'$(Component)' == 'RoutingManager'">WinExe</OutputType>
+    <EnableDefaultItems>false</EnableDefaultItems>
+    <AutomaticallyUseReferenceAssemblyPackages>false</AutomaticallyUseReferenceAssemblyPackages>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <LangVersion>7.3</LangVersion>
+    <Product>Advanced Sender Routing</Product>
+    <IntermediateOutputPath>obj/$(Component)/$(Configuration)/</IntermediateOutputPath>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies.net472" Version="1.0.3" PrivateAssets="all" />
+    <Reference Include="System.Web.Extensions" />
+    <Reference Include="System.Runtime.Serialization" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(Component)' == 'RoutingService'">
+    <Compile Include="../management/Host/*.cs;../management/Store/*.cs;../src/Configuration/RoutingConfig.cs;../src/RoutingEngine.cs" />
+    <Reference Include="System.ServiceProcess" />
+    <Reference Include="System.Security" />
+    <Reference Include="Microsoft.CSharp" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(Component)' == 'RoutingManager' Or '$(Component)' == 'RoutingCLI'">
+    <Compile Include="../management/Clients/Client*.cs" />
+    <Compile Include="../management/Clients/Cli.cs" Condition="'$(Component)' == 'RoutingCLI'" />
+    <Compile Include="../management/Clients/Manager.cs" Condition="'$(Component)' == 'RoutingManager'" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(Component)' == 'RoutingManager' Or '$(Component)' == 'Setup'">
+    <Reference Include="System.Windows.Forms" />
+    <Reference Include="System.Drawing" />
+    <Compile Include="../setup/Setup.cs" Condition="'$(Component)' == 'Setup'" />
+  </ItemGroup>
+</Project>
