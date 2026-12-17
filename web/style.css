@@ -1,0 +1,99 @@
+:root {
+  --ink:#18283d; --sub:#596c81; --nav:#112739; --bg:#f4f7fa; --mint:#00755e;
+  --line:#dae3ea; --danger:#ac3240; font:15px/1.5 "Segoe UI",system-ui,sans-serif;
+  color:var(--ink); background:var(--bg); color-scheme:light;
+}
+* { box-sizing:border-box }
+body,h1,h2,h3,p { margin:0 }
+[hidden],.symbols { display:none!important }
+button,input,textarea,select { font:inherit; color:inherit }
+button,select { cursor:pointer }
+button,input,select,textarea { border:1px solid #cbd6df; border-radius:7px; padding:9px 13px; background:white }
+button { font-size:14px; font-weight:600; transition:background .12s,border-color .12s }
+button:hover:not(:disabled) { background:#ebf3f5; border-color:#9bb2bf }
+button:disabled { opacity:.48; cursor:default }
+button.primary { color:white; background:var(--mint); border-color:var(--mint) }
+button.primary:hover:not(:disabled) { background:#005948 }
+button.danger,.error { color:var(--danger) }
+:focus-visible { outline:3px solid #279edd; outline-offset:3px }
+input,select,textarea { width:100%; min-width:0; font-weight:400 }
+input[type=checkbox] { width:17px; height:17px; accent-color:var(--mint); margin:0 }
+label { display:grid; gap:6px; font-size:14px; font-weight:600 }
+label.check { display:flex; align-items:center; gap:9px; font-weight:400 }
+small,.muted { color:var(--sub); font-size:13px }
+h1 { font-size:clamp(23px,2.4vw,32px); line-height:1.25; letter-spacing:-.03em; font-weight:650 }
+h2 { font-size:19px; line-height:1.35 }
+h3 { font-size:15px }
+.brand { display:flex; gap:11px; align-items:center; font-size:17px; font-weight:650; line-height:1.2; letter-spacing:-.02em }
+.brand svg { width:42px; height:42px; flex:none }
+.brand small { display:block; font-size:11px; font-weight:500; text-transform:uppercase; letter-spacing:.11em; color:#b3c9d6; margin-top:5px }
+.login { min-height:100vh; display:grid; place-items:center; background:var(--nav); padding:22px; color:white }
+.login>section { width:min(415px,100%); display:grid; gap:26px }
+.login .panel { padding:32px; color:var(--ink); border:none; box-shadow:0 16px 70px #00172960 }
+.login h1 { font-size:26px }
+.login .primary { padding:12px }
+.layout { display:grid; grid-template-columns:244px minmax(0,1fr); min-height:100vh }
+aside { display:flex; flex-direction:column; gap:32px; background:var(--nav); color:#f8fbff; padding:28px 17px }
+aside .brand { margin:0 6px }
+aside small { color:#b2c4d2 }
+aside footer { margin-top:auto; padding:18px 5px 0; border-top:1px solid #395164; overflow-wrap:anywhere }
+aside footer .row { margin-top:16px }
+nav { display:grid; gap:5px }
+nav button,.dark { background:none; color:#cedde7; border-color:transparent; text-align:left }
+nav button { display:flex; align-items:center; padding:12px 14px; gap:12px; font-weight:500 }
+nav svg { width:19px; height:19px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round }
+nav button.active { background:#214849; color:#86f6d1 }
+nav button:hover:not(:disabled),button.dark:hover:not(:disabled) { background:#2b4353; border-color:transparent }
+button.dark { border-color:#456174 }
+.content { min-width:0; width:100%; max-width:1650px; margin:0 auto; padding:32px clamp(20px,3vw,52px) }
+.top { border-bottom:1px solid var(--line); margin-bottom:25px; padding-bottom:21px }
+.top small { overflow-wrap:anywhere }
+.row,.tools { display:flex; align-items:center; flex-wrap:wrap; gap:10px }
+.row { justify-content:space-between }
+.stack { display:grid; gap:18px; min-width:0; grid-template-columns:minmax(0,1fr) }
+.grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px }
+.panel { background:white; border:1px solid var(--line); border-radius:12px; padding:22px; min-width:0 }
+.narrow { max-width:810px }
+.table { overflow:auto; padding:0 }
+table { width:100%; border-collapse:collapse; text-align:left; font-size:14px }
+td,th { padding:15px 16px; border-bottom:1px solid #e6ecf1; overflow-wrap:anywhere; min-width:114px }
+td:first-child,th:first-child { min-width:36px; width:42px; color:var(--sub) }
+td:last-child { white-space:nowrap; min-width:88px }
+td small { display:block; margin-top:3px }
+th { background:#f9fbfc; font-weight:600; color:var(--sub); font-size:13px; white-space:nowrap }
+tr:last-child td { border:none }
+tbody tr:hover { background:#f6fafb }
+td button { padding:6px 9px }
+td strong { font-weight:600 }
+td input { width:160px }
+.pill { display:inline-block; padding:4px 10px; font-size:12px; font-weight:600; background:#e2f6ee; color:#086648; border-radius:20px }
+.pill.draft,.warning { background:#fff1d2; color:#81500c }
+.warning { padding:14px; border-radius:8px }
+.pill.off { color:#536278; background:#e9eef3 }
+input[type=search] { width:min(100%,365px) }
+.empty { padding:55px 20px; text-align:center; color:var(--sub) }
+pre,code { font:13px/1.65 Consolas,monospace; white-space:pre-wrap; overflow-wrap:anywhere }
+pre { margin:0; background:#f2f6fa; border-radius:8px; padding:14px; overflow:auto; max-height:52vh }
+pre.log { background:#132a3c; color:#e4f6fb; min-height:280px }
+dialog { width:min(700px,94%); padding:25px; max-height:91vh; border:none; border-radius:14px; color:var(--ink) }
+dialog::backdrop { background:#0b223772 }
+dialog .tools { justify-content:flex-end }
+#notice { position:fixed; bottom:20px; right:22px; max-width:min(420px,90%); padding:14px 20px;
+  color:white; background:#006652; border-radius:9px; box-shadow:0 4px 14px #0001; z-index:8 }
+#notice.error { background:#912434 }
+@media (max-width:980px) {
+  .layout { grid-template-columns:minmax(0,1fr); align-content:start }
+  aside { padding:16px; gap:12px }
+  nav { display:flex; overflow:auto; padding-bottom:5px }
+  nav button { white-space:nowrap; padding:8px }
+  aside footer { display:flex; flex-wrap:wrap; gap:7px; align-items:center; padding-top:10px; font-size:13px }
+  aside footer .row { margin:0 0 0 auto }
+  .content { padding:20px 16px }
+}
+@media (max-width:560px) {
+  .grid { grid-template-columns:minmax(0,1fr) }
+  .panel:not(.table) { padding:16px }
+  dialog { padding:18px }
+  td,th { padding:11px }
+  button { padding:9px 10px }
+}
