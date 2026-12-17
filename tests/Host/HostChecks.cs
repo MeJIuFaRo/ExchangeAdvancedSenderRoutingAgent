@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using AdvancedSenderRouting;
 
 // Pure policy checks. No Windows credentials, Exchange session or network listener.
