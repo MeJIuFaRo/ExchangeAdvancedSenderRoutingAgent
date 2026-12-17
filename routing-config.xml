@@ -15,7 +15,7 @@
   - Wildcard support (* and ?) in all matching fields
   - Per-recipient routing decisions
 
-  Setup (use configure.ps1 or configure-gui.ps1):
+  Setup (use RoutingCLI.exe or RoutingManager.exe):
   1. Create a Send Connector with a unique address space for each route
   2. Configure the connector's smart host
   3. Add a routing rule here that maps sender/recipient to address space
@@ -46,13 +46,13 @@
     -->
     <routeByHeaderFrom>true</routeByHeaderFrom>
     <!--
-      Validate that sender has the alias domain in their proxy addresses.
-      If enabled, checks if user's From header already shows an address in the target alias domain.
+      Compare the current From domain with the requested alias domain.
+      This check does not query Active Directory.
     -->
     <validateProxyAddresses>true</validateProxyAddresses>
     <!--
-      If validateProxyAddresses is true and sender doesn't have alias in target domain,
-      block the alias/routing modification (email goes through default routing).
+      When validation is enabled, skip the explicit alias rewrite if the From domain
+      does not match the alias domain. Routing continues.
     -->
     <blockIfNoAlias>false</blockIfNoAlias>
   </settings>
@@ -62,14 +62,14 @@
     ================
     Enable file logging for debugging and troubleshooting.
     Log levels: None, Error, Warning, Info, Debug, Verbose
-    Default location: Exchange transport logs folder
+    Managed location: %ProgramData%\AdvancedSenderRouting\Logs
   -->
   <logging>
     <!-- Enable/disable file logging -->
     <enableFileLogging>false</enableFileLogging>
     <!-- Log level: None, Error, Warning, Info, Debug, Verbose -->
     <logLevel>Info</logLevel>
-    <!-- Custom log path (leave empty for default Exchange logs folder) -->
+    <!-- Leave empty to use the managed Logs directory -->
     <logPath></logPath>
     <!-- Maximum log file size in MB before rotation -->
     <maxLogFileSizeMB>10</maxLogFileSizeMB>
@@ -112,7 +112,7 @@
 
     Rules are evaluated in order; first match wins.
     If recipientDomain/recipientAddress not specified, rule matches all recipients.
-    Use configure-gui.ps1 for visual rule management and testing.
+    Use RoutingManager.exe for visual rule management and testing.
   -->
   <routingRules>
 

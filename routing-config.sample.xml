@@ -4,7 +4,7 @@
   ==========================================================
 
   This file demonstrates all types of routing rules.
-  Copy to routing-config.xml and modify for your environment.
+  Use only in tests. New installations start without routing rules.
 
   Rule evaluation: Top-to-bottom, first match wins.
   Put specific rules BEFORE general rules.
@@ -24,10 +24,10 @@
     <!-- Match rules against From header (P2) instead of envelope sender (P1) -->
     <routeByHeaderFrom>true</routeByHeaderFrom>
 
-    <!-- Validate sender has alias in proxy addresses before applying -->
+    <!-- Check the domain of the current From header before applying a rule alias -->
     <validateProxyAddresses>true</validateProxyAddresses>
 
-    <!-- Block alias/routing if sender doesn't have proxy address -->
+    <!-- On a domain mismatch skip the explicit alias rewrite. Routing continues. -->
     <blockIfNoAlias>false</blockIfNoAlias>
   </settings>
 
@@ -44,8 +44,8 @@
     - Debug:   Detailed debugging information
     - Verbose: All messages including very detailed tracing
 
-    Default log location:
-    C:\Program Files\Microsoft\Exchange Server\V15\TransportRoles\Logs\AdvancedSenderRouting\
+    Managed log location:
+    %ProgramData%\AdvancedSenderRouting\Logs\
 
     Log rotation: When file reaches maxLogFileSizeMB, it's renamed to .1, .2, etc.
     Old files beyond maxLogFiles are deleted automatically.
@@ -57,8 +57,7 @@
     <!-- Log level: None, Error, Warning, Info, Debug, Verbose (default: Info) -->
     <logLevel>Info</logLevel>
 
-    <!-- Custom log path (leave empty for default Exchange logs folder) -->
-    <!-- Example: C:\Logs\AdvancedSenderRouting -->
+    <!-- Leave empty to use the managed Logs directory -->
     <logPath></logPath>
 
     <!-- Maximum log file size in MB before rotation (default: 10) -->
