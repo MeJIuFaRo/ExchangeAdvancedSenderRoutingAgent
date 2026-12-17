@@ -48,6 +48,14 @@ Open `RoutingManager.exe` on Desktop Experience or `RoutingCLI.exe` with no argu
 
 For a new installation the rule list is empty, automatic alias detection is off and Exchange uses its normal routes. Define local domains, check the Send Connector address spaces, save a draft, test it, compare changes and publish. Publishing and configuration rollback do not require a transport restart. The agent checks for updates as messages arrive, at most once per second.
 
+### Access and delivery
+
+Readers can simulate messages and view both the routing and audit logs. Editors may also save, publish and roll back rules and aliases independently. Rolling back as an editor preserves the current global settings. Administrators control those settings, local domains, file logging, role assignments, HTTPS, connector creation and transport restart. The highest role assigned to a user or an enabled group in their Windows token applies. Changing role assignments invalidates web sessions.
+
+The first enabled rule wins per recipient. The first matching recipient selects one message-wide alias. Specify an address space handled by an existing Send Connector. The legacy `validateProxyAddresses` option compares the current From domain to the alias domain without looking up AD proxy addresses. With `blockIfNoAlias` enabled, a mismatch skips alias replacement and routing continues. An unavailable native engine leaves standard Exchange delivery in effect.
+
+The web form accepts `DOMAIN\user`. Idle sessions expire after 15 minutes, with a one-hour absolute limit. Creating a Send Connector and restarting transport require another password confirmation and the operator's own Exchange or Windows rights. The connector is an organization object with this server as its source. Restarting transport interrupts mail processing.
+
 ## 4. Data, logs and optional HTTPS
 
 Setup keeps local data in `%ProgramData%\AdvancedSenderRouting`. Back up this directory with its access controls. Treat the logs as sensitive because they may include addresses.
