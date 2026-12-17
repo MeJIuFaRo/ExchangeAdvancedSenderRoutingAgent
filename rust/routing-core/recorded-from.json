@@ -1,0 +1,46 @@
+{
+  "unit": "RoutingOracle.cs",
+  "files": 1,
+  "fingerprint": "b8aa036220f4a21d",
+  "file_sha256": {
+    "RoutingOracle.cs": "299a53f5bcd538d95486b6fd4f66c7c75111edaa3a08580f7e61ebadfd189165"
+  },
+  "closure": 2,
+  "loosened": {
+    "float_tolerance": null,
+    "ignore_key_order": false,
+    "messages": true,
+    "no_messages": false
+  },
+  "time_zone": {
+    "TZ": null,
+    "localtime": "Europe/Moscow"
+  },
+  "locale": {
+    "LC_ALL": "C.UTF-8",
+    "LC_CTYPE": "C.UTF-8",
+    "LC_MESSAGES": null,
+    "LANG": "C.UTF-8"
+  },
+  "cases": 478,
+  "cases_hash": "427db1616c8e4138",
+  "generated": 478,
+  "dropped": 0,
+  "inapplicable": 0,
+  "explored": [],
+  "sources": true,
+  "runtime": {
+    "program": "dotnet",
+    "version": "10.0.405"
+  },
+  "invocation": {
+    "args": [
+      "record",
+      "rust/routing-core",
+      "--inputs",
+      "oracle/inputs.jsonl",
+      "--messages"
+    ],
+    "cwd": "../.."
+  }
+}

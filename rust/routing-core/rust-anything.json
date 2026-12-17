@@ -1,0 +1,35 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "../../oracle",
+  "unit": "RoutingOracle.cs",
+  "language": "csharp",
+  "kind": "ffi",
+  "crate_name": "routing-core",
+  "exports": [
+    {
+      "name": "Evaluate",
+      "file": "RoutingOracle.cs",
+      "line": 13,
+      "params": [
+        {
+          "name": "payload",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false,
+          "native_type": "string"
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "string",
+      "prototype": "AdvancedSenderRouting.Reference.RoutingOracle.Evaluate(string payload)"
+    }
+  ],
+  "classes": [],
+  "js_only": [],
+  "messages": true,
+  "end_state": "bindings"
+}
