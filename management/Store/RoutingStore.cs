@@ -39,6 +39,9 @@ namespace AdvancedSenderRouting
 
         private static string ResolveDomainAccount(string account)
         {
+#if NETCOREAPP
+            if (!OperatingSystem.IsWindows()) throw new PlatformNotSupportedException("Windows domain required.");
+#endif
             var parts = account.Split('\\');
             if (parts.Length != 2 || parts.Any(s => string.IsNullOrWhiteSpace(s)) || parts[0] == ".")
                 throw new InvalidDataException(@"Use DOMAIN\account.");
