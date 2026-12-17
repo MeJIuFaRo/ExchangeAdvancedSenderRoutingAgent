@@ -39,3 +39,14 @@ Desktop.ini
 # Temporary files
 *.tmp
 *.temp
+
+# Local build, rust-anything caches, test output and Windows release staging
+target/
+dist/
+.artifacts/
+*.so
+*.dylib
+*.a
+*.lib
+*.exp
+TestResults/
