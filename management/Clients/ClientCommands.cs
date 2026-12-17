@@ -243,9 +243,22 @@ namespace AdvancedSenderRouting
                 if (!ui.Confirm(title, T("Отключить веб-управление? ", "Disable web management? ") + status.web)) return;
                 ui.Wait(() => { LocalService.ConfigureWeb(null, null, null); return true; });
             }
-            status = Call("status");
-            ui.Display(title, enable ? T("HTTPS настроен.", "HTTPS configured.") :
-                                     T("HTTPS отключён.", "HTTPS disabled."));
+            // The service discovers binding changes on its next timer tick.
+            // Report the actual listener state instead of claiming immediate success.
+            status = ui.Wait(() =>
+            {
+                for (int attempt = 0; ; attempt++)
+                {
+                    var current = request("status", new string[0]);
+                    if (enable == !string.IsNullOrEmpty(current.web) || attempt == 12) return current;
+                    System.Threading.Thread.Sleep(500);
+                }
+            });
+            if (enable != !string.IsNullOrEmpty(status.web))
+                throw new InvalidOperationException(T(
+                    "Служба не подтвердила состояние HTTPS. Проверьте журнал приложений Windows.",
+                    "The service has not confirmed the HTTPS change. Check the Windows Application log."));
+            ui.Display(title, enable ? status.web : T("HTTPS отключён.", "HTTPS disabled."));
         }
     }
 }
