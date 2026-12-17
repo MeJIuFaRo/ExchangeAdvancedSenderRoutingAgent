@@ -59,8 +59,8 @@ namespace AdvancedSenderRouting
                 case "Cannot enumerate Send Connectors.": return "Не удалось получить список исходящих коннекторов.";
                 case "Exchange rejected the Send Connector.": return "Exchange отклонил создание коннектора.";
                 case "MSExchangeTransport is not running.": return "Служба MSExchangeTransport не запущена.";
-                case "Timeout. Check MSExchangeTransport on the server.": return "Превышено время ожидания. Проверьте MSExchangeTransport.";
-                case "Start failed. Check MSExchangeTransport on the server.": return "Ошибка запуска. Проверьте MSExchangeTransport.";
+                case "Restart incomplete. Check MSExchangeTransport on the server and start it manually if stopped.":
+                    return "Перезапуск не завершён. Проверьте MSExchangeTransport на сервере и запустите службу вручную, если она остановлена.";
                 default: return message;
             }
         }

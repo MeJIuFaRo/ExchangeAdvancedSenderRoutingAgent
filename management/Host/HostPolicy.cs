@@ -36,6 +36,36 @@ namespace AdvancedSenderRouting
         }
     }
 
+    // Called only after SCM accepts STOP. Keep the same authorized handle until
+    // service recovery finishes, even if the requesting client disconnects.
+    internal static class TransportRecovery
+    {
+        internal const string Warning =
+            "Restart incomplete. Check MSExchangeTransport on the server and start it manually if stopped.";
+
+        internal static void Resume(Func<uint> state, Func<bool> start, Func<double> seconds, Action sleep)
+        {
+            const uint Stopped = 1, Running = 4;
+            int attempts = 0;
+            double retryAfter = 0;
+            bool accepted = false;
+            while (seconds() < 130)
+            {
+                uint status = state();
+                if (accepted && status == Running) return;
+                if (status == Stopped && seconds() >= retryAfter)
+                {
+                    if (attempts == 2) break;
+                    attempts++;
+                    accepted = start();
+                    retryAfter = seconds() + 5;
+                }
+                sleep();
+            }
+            throw new OperationError(Warning);
+        }
+    }
+
     internal sealed class OperationError : Exception
     {
         internal OperationError(string message) : base(message) { }

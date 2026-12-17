@@ -16,7 +16,7 @@ namespace AdvancedSenderRouting
     internal static class ExchangeOperations
     {
         const uint Query = 4, Start = 16, Stop = 32;
-        const uint Running = 4, Stopped = 1;
+        const uint Running = 4;
         [DllImport("advapi32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
         static extern IntPtr OpenSCManager(string machine, string database, uint access);
         [DllImport("advapi32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
@@ -37,17 +37,6 @@ namespace AdvancedSenderRouting
             return status[1];
         }
 
-        static void WaitFor(IntPtr service, uint desired)
-        {
-            var clock = Stopwatch.StartNew();
-            while (State(service) != desired)
-            {
-                if (clock.Elapsed.TotalSeconds > 50)
-                    throw new OperationError("Timeout. Check MSExchangeTransport on the server.");
-                Thread.Sleep(500);
-            }
-        }
-
         internal static void Restart(WindowsIdentity user)
         {
             // Open the service with all three rights before stopping it. Do not cascade
@@ -63,10 +52,14 @@ namespace AdvancedSenderRouting
                     if (service == IntPtr.Zero) throw new Win32Exception();
                     if (State(service) != Running) throw new OperationError("MSExchangeTransport is not running.");
                     if (!ControlService(service, 1, new uint[7])) throw new Win32Exception();
-                    WaitFor(service, Stopped);
-                    if (!StartService(service, 0, IntPtr.Zero))
-                        throw new OperationError("Start failed. Check MSExchangeTransport on the server.");
-                    WaitFor(service, Running);
+                    var clock = Stopwatch.StartNew();
+                    try
+                    {
+                        TransportRecovery.Resume(() => State(service),
+                            () => StartService(service, 0, IntPtr.Zero) || Marshal.GetLastWin32Error() == 1056,
+                            () => clock.Elapsed.TotalSeconds, () => Thread.Sleep(500));
+                    }
+                    catch (Win32Exception) { throw new OperationError(TransportRecovery.Warning); }
                 }
                 finally
                 {

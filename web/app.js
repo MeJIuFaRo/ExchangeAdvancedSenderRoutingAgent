@@ -34,6 +34,8 @@ function toast(text, error = false) {
     hideNotice = setTimeout(() => { notice.hidden = true; }, 5500);
 }
 const ruErrors = new Map([
+    ["Restart incomplete. Check MSExchangeTransport on the server and start it manually if stopped.",
+        "Перезапуск не завершён. Проверьте MSExchangeTransport на сервере и запустите службу вручную, если она остановлена."],
     ["Access denied.", "Доступ запрещён."],
     ["Wait for the current operation to finish.", "Дождитесь завершения текущей операции."],
     ["Request failed.", "Не удалось выполнить запрос."],

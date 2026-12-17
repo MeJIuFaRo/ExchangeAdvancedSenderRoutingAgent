@@ -72,6 +72,26 @@ internal static class HostChecks
         Check(!HostPolicy.SameAdministrator("a", "a", "Editor"), "demoted user");
         Check(!HostPolicy.SameAdministrator("a", "a", null), "revoked access");
 
+        double seconds = 0;
+        int starts = 0;
+        TransportRecovery.Resume(() => seconds < 75 ? 3u : starts == 0 ? 1u : 4u,
+            () => ++starts > 0, () => seconds, () => seconds += 0.5);
+        Check(starts == 1 && seconds > 75, "complete a slow transport stop before starting");
+        seconds = starts = 0;
+        TransportRecovery.Resume(() => starts < 2 ? 1u : 4u, () => ++starts == 2,
+            () => seconds, () => seconds += 0.5);
+        Check(starts == 2 && seconds > 5, "retry a failed start once");
+        seconds = starts = 0;
+        try
+        {
+            TransportRecovery.Resume(() => 3u, () => ++starts > 0, () => seconds, () => seconds += 0.5);
+            throw new Exception("Stuck stop was accepted.");
+        }
+        catch (OperationError ex)
+        {
+            Check(starts == 0 && seconds == 130 && ex.Message.Contains("manually"), "bounded manual recovery warning");
+        }
+
         const string route = "route.example.test";
         var connector = new ConnectorSettings("192.0.2.1", "25", route);
         Check(connector.Name == "SRA-Route-192-0-2-1" && connector.Port == 25, "smart host IP");
