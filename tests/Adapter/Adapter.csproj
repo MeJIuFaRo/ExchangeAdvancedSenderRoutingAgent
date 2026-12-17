@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <NativeFile Condition="$([MSBuild]::IsOSPlatform('Windows'))">routing_core.dll</NativeFile>
+    <NativeFile Condition="$([MSBuild]::IsOSPlatform('Linux'))">librouting_core.so</NativeFile>
+    <NativeFile Condition="$([MSBuild]::IsOSPlatform('OSX'))">librouting_core.dylib</NativeFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../src/Configuration/RoutingConfig.cs;../../src/RoutingEngine.cs;../../management/Store/ConfigurationXml.cs" />
+    <ProjectReference Include="../../oracle/RoutingOracle.csproj" />
+    <None Include="../../routing-config.sample.xml" Link="sample.xml" CopyToOutputDirectory="Always" />
+    <None Include="../../rust/routing-core/target/release/$(NativeFile)" Link="RoutingCore.dll" CopyToOutputDirectory="Always" />
+  </ItemGroup>
+</Project>

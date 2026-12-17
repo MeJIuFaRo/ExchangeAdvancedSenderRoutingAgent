@@ -36,6 +36,7 @@
   <ItemGroup>
     <Reference Include="System" />
     <Reference Include="System.Core" />
+    <Reference Include="System.Runtime.Serialization" />
     <Reference Include="System.Xml" />
     <Reference Include="System.Xml.Linq" />
     <Reference Include="Microsoft.Exchange.Data.Common">
@@ -49,6 +50,8 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Compile Include="RoutingEngine.cs" />
+    <Compile Include="..\management\Store\ConfigurationXml.cs" />
     <Compile Include="SenderRoutingAgent.cs" />
     <Compile Include="SenderRoutingAgentFactory.cs" />
     <Compile Include="Configuration\RoutingConfig.cs" />
