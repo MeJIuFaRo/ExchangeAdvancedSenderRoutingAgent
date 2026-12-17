@@ -164,20 +164,14 @@ impl Condition {
                 if address.text.is_ascii() && suffix.is_ascii() {
                     return address.text.ends_with(suffix);
                 }
-                let mut input = address.text.chars().rev().map(ordinal);
-                suffix
-                    .chars()
-                    .rev()
-                    .map(ordinal)
-                    .all(|c| input.next() == Some(c))
+                let mut tail = address.text.chars().rev().map(ordinal);
+                let mut end = suffix.chars().rev().map(ordinal);
+                end.all(|c| tail.next() == Some(c))
             }
             Self::Pattern(pattern) => {
                 // In .NET regexes '$' also accepts the position before a final LF.
-                wildcard(pattern, &address.units, dotted_i)
-                    || address
-                        .units
-                        .strip_suffix(&[10])
-                        .is_some_and(|s| wildcard(pattern, s, dotted_i))
+                let test = |s: &[u16]| wildcard(pattern, s, dotted_i);
+                test(&address.units) || address.units.strip_suffix(&[10]).is_some_and(test)
             }
         }
     }
@@ -227,25 +221,19 @@ impl Request {
     fn decide(&self) -> Decision<'_> {
         let cfg = &self.config;
         let envelope = present(&self.envelope);
-        let sender = if cfg.route_by_header_from {
-            present(&self.from).or(envelope)
-        } else {
-            envelope
-        };
+        let header = present(&self.from);
+        let sender = header.filter(|_| cfg.route_by_header_from).or(envelope);
         let route = cfg.enable_sender_based_routing && sender.is_some();
         let mut candidates = Vec::new();
         if let Some(raw) = sender {
             let address = Address::new(raw);
-            for (index, rule) in cfg.routing_rules.iter().enumerate() {
-                if rule.enabled
-                    && Condition::new(&rule.sender_address, &rule.sender_domain, false)
-                        .matches(&address, self.match_dotted_i)
-                {
-                    candidates.push((
-                        index,
-                        rule,
-                        Condition::new(&rule.recipient_address, &rule.recipient_domain, true),
-                    ));
+            let indexed = cfg.routing_rules.iter().enumerate();
+            for (index, rule) in indexed.filter(|(_, r)| r.enabled) {
+                let source = Condition::new(&rule.sender_address, &rule.sender_domain, false);
+                if source.matches(&address, self.match_dotted_i) {
+                    let target =
+                        Condition::new(&rule.recipient_address, &rule.recipient_domain, true);
+                    candidates.push((index, rule, target));
                 }
             }
         }
@@ -254,13 +242,14 @@ impl Request {
         let mut routes = Vec::with_capacity(self.recipients.len());
         for recipient in &self.recipients {
             let address = Address::new(recipient.as_deref().unwrap_or(""));
+            let local_domain = |(_, domain)| {
+                cfg.local_domains
+                    .iter()
+                    .flatten()
+                    .any(|d| equals(domain, d))
+            };
             let local = cfg.bypass_local_recipients
-                && address.text.rsplit_once('@').is_some_and(|(_, domain)| {
-                    cfg.local_domains
-                        .iter()
-                        .flatten()
-                        .any(|d| equals(domain, d))
-                });
+                && address.text.rsplit_once('@').is_some_and(local_domain);
             let mut decision = Route {
                 rule: -1,
                 address_space: None,
@@ -282,12 +271,12 @@ impl Request {
 
         // Even an all-local message may pick a sender-only alias. Do this after
         // evaluating every route, so rewriting P1 never affects the match.
-        let first = first.or_else(|| {
+        let sender_only = || {
             candidates
-                .iter()
-                .find(|(_, _, c)| matches!(c, Condition::Any))
-                .map(|(_, r, _)| *r)
-        });
+                .into_iter()
+                .find_map(|(_, r, c)| matches!(c, Condition::Any).then_some(r))
+        };
+        let first = first.or_else(sender_only);
         let (from, envelope) = match (sender, first.and_then(|r| present(&r.send_as_alias))) {
             (Some(sender), Some(alias)) => {
                 let chosen = self.rule_alias(sender, alias);
@@ -295,14 +284,10 @@ impl Request {
             }
             _ => {
                 // Generic alias detection changes P2 only and favors Sender over From.
+                let aliases = [present(&self.sender), header];
                 let chosen = envelope
                     .filter(|_| cfg.enable_send_as_alias)
-                    .and_then(|p1| {
-                        [present(&self.sender), present(&self.from)]
-                            .into_iter()
-                            .flatten()
-                            .find(|s| !equals(s, p1))
-                    });
+                    .and_then(|p1| aliases.into_iter().flatten().find(|s| !equals(s, p1)));
                 (chosen.map(str::to_owned), None)
             }
         };
@@ -379,6 +364,10 @@ mod tests {
         serde_json::from_str(&response).expect("valid output")
     }
 
+    fn route(index: i32, space: Option<&str>, local: bool) -> Value {
+        json!({"Rule":index, "AddressSpace":space, "Local":local})
+    }
+
     #[test]
     fn one_alias_but_separate_routes_in_original_order() {
         let actual = evaluate_json(json!({
@@ -394,18 +383,14 @@ mod tests {
                 ]
             }
         }));
-        assert_eq!(
-            actual,
-            json!({
-                "From":"billing@alias.test","Envelope":"billing@alias.test",
-                "Routes":[
-                    {"Rule":-1,"AddressSpace":null,"Local":true},
-                    {"Rule":1,"AddressSpace":"secure","Local":false},
-                    {"Rule":2,"AddressSpace":"relay","Local":false},
-                    {"Rule":1,"AddressSpace":"secure","Local":false}
-                ]
-            })
-        );
+        let local = route(-1, None, true);
+        let vip = route(1, Some("secure"), false);
+        let other = route(2, Some("relay"), false);
+        let expected = json!({
+            "From":"billing@alias.test", "Envelope":"billing@alias.test",
+            "Routes":[local, vip, other, vip]
+        });
+        assert_eq!(actual, expected);
     }
 
     #[test]
@@ -419,10 +404,7 @@ mod tests {
                 {"SenderDomain":"corp", "ConnectorAddressSpace":"fallback"}
             ]}
         }));
-        assert_eq!(
-            result["Routes"][0],
-            json!({"Rule":2, "AddressSpace":null, "Local":false})
-        );
+        assert_eq!(result["Routes"][0], route(2, None, false));
         assert_eq!(result["From"], "user@alias");
         assert_eq!(result["Envelope"], "user@alias");
     }
@@ -458,10 +440,7 @@ mod tests {
         }));
         assert_eq!(result["From"], "User@alias");
         assert_eq!(result["Envelope"], "User@alias");
-        assert_eq!(
-            result["Routes"][0],
-            json!({"Rule":-1,"AddressSpace":null,"Local":false})
-        );
+        assert_eq!(result["Routes"][0], route(-1, None, false));
     }
 
     #[test]
@@ -487,11 +466,8 @@ mod tests {
             ("ПРИМЕР.РФ", "x@пример.рф", true),
         ] {
             let rule = Condition::new(&None, &Some(domain.to_owned()), false);
-            assert_eq!(
-                rule.matches(&Address::new(address), false),
-                expected,
-                "{domain}"
-            );
+            let matched = rule.matches(&Address::new(address), false);
+            assert_eq!(matched, expected, "{domain} vs {address}");
         }
         for (pattern, address, expected) in [
             ("?@x", "😀@x", false),
@@ -499,21 +475,14 @@ mod tests {
             ("a.[]+@x", "a.[]+@x", true),
             ("a.[]+@x", "ax[]+@x", false),
             ("a*b**c*d", "abbbbbcd", true),
-            (
-                "*a*a*a*a*a*a*a*a*b",
-                "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-                false,
-            ),
+            ("*a*a*a*a*a*a*a*a*b", &*"a".repeat(32), false),
             ("i@x", "İ@x", false),
             ("k@x", "K@x", true),
             ("s@x", "ſ@x", false),
         ] {
             let rule = Condition::new(&Some(pattern.to_owned()), &None, false);
-            assert_eq!(
-                rule.matches(&Address::new(address), false),
-                expected,
-                "{pattern}"
-            );
+            let matched = rule.matches(&Address::new(address), false);
+            assert_eq!(matched, expected, "{pattern} vs {address}");
         }
     }
 
@@ -533,15 +502,9 @@ mod tests {
 
     #[test]
     fn bridge_rejects_bad_requests_and_preserves_non_ascii_aliases() {
-        for invalid in [
-            None,
-            Some("bad".to_owned()),
-            Some(r#"{"Config":{}}"#.to_owned()),
-        ] {
-            assert_eq!(
-                evaluate(invalid).unwrap_err(),
-                "System.ArgumentException: Invalid routing payload"
-            );
+        for invalid in [None, Some("bad"), Some(r#"{"Config":{}}"#)] {
+            let error = evaluate(invalid.map(str::to_owned)).unwrap_err();
+            assert_eq!(error, "System.ArgumentException: Invalid routing payload");
         }
         let request =
             json!({"Envelope":"mail@corp","From":"Мария@пример.рф","Recipients":[],"Config":{}});

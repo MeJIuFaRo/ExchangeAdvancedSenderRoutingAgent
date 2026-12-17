@@ -24,8 +24,11 @@ rust-anything gate rust/routing-core
 The [C# reference](../../oracle/RoutingOracle.cs) extracts decision logic from
 commit `80c1c4d` for tests. The recorded cases include JSON mutations, invalid
 requests and [synthetic mail scenarios](../../oracle/inputs.jsonl). To renew the
-baseline after a reviewed reference change, run
-`rust-anything record rust/routing-core --inputs oracle/inputs.jsonl --messages`.
+baseline after a reviewed reference change, reproduce the recording locale
+with `LC_ALL=C.UTF-8 rust-anything record rust/routing-core --inputs oracle/inputs.jsonl --messages`
+on Linux. The original C# regex uses the current culture. The Exchange adapter
+passes `MatchDottedI` so the matcher follows the host's treatment of İ and i
+in address and wildcard patterns. Recorded requests default to invariant matching.
 Review the new cases and rerun the checks. The benchmark includes malformed
 input and the SDK binding overhead. It cannot predict Exchange throughput.
 
